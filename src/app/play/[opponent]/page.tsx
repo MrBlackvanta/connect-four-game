@@ -1,5 +1,6 @@
 import { type Opponent, opponents, SITE_NAME } from "@/data";
 import { pageMetadata } from "@/lib";
+import { GameScreen } from "@/views/play";
 import type { Metadata } from "next";
 
 export const dynamicParams = false;
@@ -40,8 +41,9 @@ export default async function PlayPage({ params }: PlayPageProps) {
   const { opponent } = await params;
 
   return (
-    <main className="grow">
+    <main className="flex grow flex-col">
       <h1 className="sr-only">{matches[opponent].heading}</h1>
+      <GameScreen opponent={opponent} />
     </main>
   );
 }

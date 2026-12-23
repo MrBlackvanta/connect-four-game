@@ -64,8 +64,52 @@
   @apply rounded-panel shadow-card ring-3 ring-black;
 }
 
+@utility v-card {
+  @apply rounded-card shadow-card ring-3 ring-black;
+}
+
 @utility v-menu-button {
-  @apply flex min-h-18 items-center justify-between rounded-card pr-4 pl-5 text-heading-m uppercase shadow-card ring-3 ring-black hover:shadow-dark-purple hover:ring-dark-purple focus-visible:outline-offset-5;
+  @apply flex min-h-18 items-center justify-between v-card pr-4 pl-5 text-heading-m uppercase hover:shadow-dark-purple hover:ring-dark-purple focus-visible:outline-offset-5;
+}
+
+@utility v-pill {
+  @apply flex h-10 min-w-27 items-center justify-center rounded-card bg-dark-purple px-5 text-heading-xs uppercase hover:bg-red sm:min-w-0;
+}
+
+@utility v-disc {
+  @apply size-[calc(var(--cell)*8/11+0.375rem)] rounded-full border-3 border-black shadow-disc inset-shadow-disc;
+}
+
+@utility v-game-fit {
+  --rest: 21.25rem;
+  --fit: calc((100svh - 24.25rem) * 88 / 524);
+  --gaps: 3;
+  --gap-min: 1rem;
+  --gap-max: 3.125rem;
+
+  --cell: min(5.5rem, (100vw - 2.5rem) * 88 / 632, max(2.75rem, var(--fit)));
+  --gap: clamp(
+    var(--gap-min),
+    (100svh - var(--rest) - var(--cell) * 524 / 88) / var(--gaps),
+    var(--gap-max)
+  );
+  --board: calc(var(--cell) * 584 / 88);
+  --board-inset: calc(var(--cell) * 8 / 88);
+  --turn-overlap: calc(var(--cell) * 60 / 88 - 1rem);
+
+  @variant sm {
+    --rest: 23.25rem;
+    --fit: calc((100svh - 26.25rem) * 88 / 524);
+    --gap-max: 2rem;
+  }
+
+  @variant lg {
+    --rest: 17rem;
+    --fit: calc((100svh - 18.25rem) * 88 / 596);
+    --gaps: 2;
+    --gap-min: calc(var(--cell) * 36 / 88 + 0.625rem);
+    --gap-max: 3.25rem;
+  }
 }
 
 @layer base {
