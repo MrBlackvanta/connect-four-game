@@ -50,7 +50,7 @@
 
   --shadow-*: initial;
   --shadow-disc: 0 0.3125rem 0 var(--color-black);
-  --shadow-card: 0 0.625rem 0 var(--color-black);
+  --shadow-card: 0 0.625rem 0 0.1875rem var(--color-black);
 
   --inset-shadow-*: initial;
   --inset-shadow-disc: inset 0 0.3125rem 0 rgb(0 0 0 / 0.5);
@@ -58,6 +58,14 @@
 
 @theme inline {
   --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+@utility v-panel {
+  @apply rounded-panel shadow-card ring-3 ring-black;
+}
+
+@utility v-menu-button {
+  @apply flex min-h-18 items-center justify-between rounded-card pr-4 pl-5 text-heading-m uppercase shadow-card ring-3 ring-black hover:shadow-dark-purple hover:ring-dark-purple focus-visible:outline-offset-5;
 }
 
 @layer base {
