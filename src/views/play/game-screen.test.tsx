@@ -140,6 +140,49 @@ describe("GameScreen", () => {
   });
 });
 
+describe("GameScreen motion", () => {
+  const lastRow = (container: HTMLElement) =>
+    container
+      .querySelector<HTMLElement>("[style*='--last-row']")!
+      .style.getPropertyValue("--last-row");
+  const winner = (container: HTMLElement) =>
+    container.querySelectorAll("[data-winner]").length;
+
+  it("times the result by how far the last disc falls", async () => {
+    const { container } = render(<GameScreen opponent="player" />);
+    expect(lastRow(container)).toBe("0");
+
+    await drop(4);
+    expect(lastRow(container)).toBe("6");
+
+    await drop(4);
+    expect(lastRow(container)).toBe("5");
+  });
+
+  it("does not wait for a disc when the time runs out", async () => {
+    vi.useFakeTimers();
+    const { container } = render(<GameScreen opponent="player" />);
+    fireEvent.click(column(4));
+
+    await act(() => vi.advanceTimersByTime(30_000));
+    vi.useRealTimers();
+
+    expect(screen.getByRole("region")).toBeInTheDocument();
+    expect(lastRow(container)).toBe("0");
+  });
+
+  it("colours the page for a winner only", async () => {
+    const { container } = render(<GameScreen opponent="player" />);
+    expect(winner(container)).toBe(0);
+
+    await drop(...RED_WINS);
+    expect(winner(container)).toBe(1);
+
+    await userEvent.click(screen.getByRole("button", { name: "Play again" }));
+    expect(winner(container)).toBe(0);
+  });
+});
+
 describe("GameScreen clock", () => {
   const click = (name: string) =>
     fireEvent.click(screen.getByRole("button", { name }));

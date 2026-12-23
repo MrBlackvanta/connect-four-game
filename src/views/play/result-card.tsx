@@ -26,7 +26,7 @@ export default function ResultCard({
   return (
     <section
       aria-labelledby={id}
-      className="mx-auto mt-0.75 mb-0.5 grid h-40 w-71.25 content-center justify-items-center v-card bg-white text-center text-black"
+      className="mx-auto mt-0.75 mb-0.5 grid h-40 w-71.25 v-pop content-center justify-items-center v-card bg-white text-center text-black [--pop-delay:var(--landing)]"
     >
       <h2 id={id} className="text-heading-xs uppercase">
         {lead} <span className="-mt-1.25 block text-heading-l">{outcome}</span>

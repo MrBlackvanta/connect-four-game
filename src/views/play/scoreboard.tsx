@@ -46,7 +46,12 @@ export default function Scoreboard({ opponent, scores }: ScoreboardProps) {
               />
               {players[opponent][disc].name}
             </dt>
-            <dd className="text-score sm:text-heading-l">{scores[disc]}</dd>
+            <dd
+              style={{ "--score": scores[disc] } as React.CSSProperties}
+              className="text-score v-score sm:text-heading-l"
+            >
+              <span className="sr-only">{scores[disc]}</span>
+            </dd>
           </div>
         );
       })}

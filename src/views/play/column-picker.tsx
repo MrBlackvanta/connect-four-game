@@ -66,7 +66,7 @@ export default function ColumnPicker({
       {aimed !== null && columns[aimed].open && (
         <span
           style={{ "--column": aimed } as React.CSSProperties}
-          className={`absolute bottom-full left-(--board-inset) mb-1.25 w-(--cell) translate-x-[calc(var(--column)*100%)] ${MARKER_STYLES[turn]}`}
+          className={`absolute bottom-full left-(--board-inset) mb-1.25 w-(--cell) translate-x-[calc(var(--column)*100%)] motion-safe:transition-transform motion-safe:duration-150 ${MARKER_STYLES[turn]}`}
         >
           <MarkerIcon className="mx-auto h-auto w-[43%]" />
         </span>

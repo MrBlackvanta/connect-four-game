@@ -6,9 +6,12 @@ import {
   chooseCpuColumn,
   gameReducer,
   NEW_GAME,
+  rowOf,
   winnerOf,
+  type Game,
 } from "@/lib";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
+import Band from "./band";
 import Board from "./board";
 import GameHeader from "./game-header";
 import PauseDialog from "./pause-dialog";
@@ -17,7 +20,11 @@ import Scoreboard from "./scoreboard";
 import TurnCard from "./turn-card";
 
 const CPU_DELAY = 1000;
-const BAND_STYLES = { red: "bg-red", yellow: "bg-yellow" };
+
+function lastRow({ lastCell, result }: Game) {
+  if (lastCell === null || result?.kind === "timeout") return 0;
+  return rowOf(lastCell) + 1;
+}
 
 export default function GameScreen({ opponent }: { opponent: Opponent }) {
   const [game, dispatch] = useReducer(gameReducer, NEW_GAME);
@@ -26,7 +33,6 @@ export default function GameScreen({ opponent }: { opponent: Opponent }) {
   const columnPicker = useRef<HTMLDivElement>(null);
 
   const sides = players[opponent];
-  const winner = winnerOf(game.result);
   const cpuToMove =
     opponent === "cpu" && game.turn === "yellow" && !game.result;
 
@@ -60,7 +66,10 @@ export default function GameScreen({ opponent }: { opponent: Opponent }) {
   }
 
   return (
-    <div className="isolate flex grow flex-col v-game-fit">
+    <div
+      style={{ "--last-row": lastRow(game) } as React.CSSProperties}
+      className="isolate flex grow flex-col v-game-fit v-game-motion"
+    >
       <div className="flex flex-col items-center gap-(--gap) px-5 pt-(--gap)">
         <GameHeader onMenu={pause} onRestart={restart} />
         <div className="contents lg:grid lg:*:[grid-area:1/1]">
@@ -74,10 +83,7 @@ export default function GameScreen({ opponent }: { opponent: Opponent }) {
         </div>
       </div>
       <div className="relative -mt-(--turn-overlap) grow pb-9">
-        <div
-          data-winner={winner ?? undefined}
-          className={`absolute inset-0 top-3 -z-10 rounded-t-band sm:top-1 ${winner ? BAND_STYLES[winner] : "bg-dark-purple"}`}
-        />
+        <Band winner={winnerOf(game.result)} />
         {game.result ? (
           <ResultCard
             result={game.result}
