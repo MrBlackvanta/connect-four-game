@@ -10,7 +10,7 @@
   --color-white: #ffffff;
   --color-purple: #7945ff;
   --color-dark-purple: #5c2dd5;
-  --color-red: #fd6687;
+  --color-red: #f86084;
   --color-yellow: #ffce67;
 
   --text-*: initial;
@@ -29,6 +29,10 @@
   --text-heading-s: 1.25rem;
   --text-heading-s--line-height: 1.625rem;
   --text-heading-s--font-weight: 700;
+
+  --text-turn: 1.1875rem;
+  --text-turn--line-height: 1.3125rem;
+  --text-turn--font-weight: 700;
 
   --text-heading-xs: 1rem;
   --text-heading-xs--line-height: 1.3125rem;
