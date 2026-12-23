@@ -12,6 +12,44 @@
   --color-dark-purple: #5c2dd5;
   --color-red: #fd6687;
   --color-yellow: #ffce67;
+
+  --text-*: initial;
+  --text-heading-l: 3.5rem;
+  --text-heading-l--line-height: 4.4375rem;
+  --text-heading-l--font-weight: 700;
+
+  --text-score: 2rem;
+  --text-score--line-height: 2.5625rem;
+  --text-score--font-weight: 700;
+
+  --text-heading-m: 1.5rem;
+  --text-heading-m--line-height: 1.9375rem;
+  --text-heading-m--font-weight: 700;
+
+  --text-heading-s: 1.25rem;
+  --text-heading-s--line-height: 1.625rem;
+  --text-heading-s--font-weight: 700;
+
+  --text-heading-xs: 1rem;
+  --text-heading-xs--line-height: 1.3125rem;
+  --text-heading-xs--font-weight: 700;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.3125rem;
+
+  --tracking-*: initial;
+
+  --radius-*: initial;
+  --radius-card: 1.25rem;
+  --radius-panel: 2.5rem;
+  --radius-band: 3.75rem;
+
+  --shadow-*: initial;
+  --shadow-disc: 0 0.3125rem 0 var(--color-black);
+  --shadow-card: 0 0.625rem 0 var(--color-black);
+
+  --inset-shadow-*: initial;
+  --inset-shadow-disc: inset 0 0.3125rem 0 rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -24,7 +62,7 @@
   }
 
   body {
-    @apply bg-purple font-medium text-white;
+    @apply bg-purple text-body font-medium text-white;
   }
 
   button:not(:disabled) {
