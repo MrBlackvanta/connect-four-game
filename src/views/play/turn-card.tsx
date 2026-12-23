@@ -32,7 +32,7 @@ export default function TurnCard({
   const { card, text } = TURN_STYLES[disc];
 
   return (
-    <div className={`relative mx-auto w-fit ${card}`}>
+    <div className={`relative mx-auto w-fit forced-color-adjust-none ${card}`}>
       <TurnBackground />
       <div className={`absolute inset-x-0 top-11 text-center ${text}`}>
         <p className="text-turn uppercase">{label}</p>

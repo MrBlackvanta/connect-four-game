@@ -17,7 +17,7 @@ function DiscLayer({ game, leaving = false, onAnimationEnd }: DiscLayerProps) {
     <div
       aria-hidden="true"
       onAnimationEnd={onAnimationEnd}
-      className={`absolute inset-0 grid auto-rows-(--cell) grid-cols-[repeat(7,var(--cell))] place-items-center overflow-clip rounded-[calc(var(--cell)*40/88)] p-(--board-inset) ${leaving ? "motion-reduce:hidden" : ""}`}
+      className={`absolute inset-0 grid auto-rows-(--cell) grid-cols-[repeat(7,var(--cell))] place-items-center overflow-clip rounded-[calc(var(--cell)*40/88)] p-(--board-inset) forced-color-adjust-none ${leaving ? "motion-reduce:hidden" : ""}`}
     >
       {board.map((disc, cell) => {
         if (!disc) return null;

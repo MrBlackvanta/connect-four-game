@@ -63,11 +63,11 @@
 }
 
 @utility v-panel {
-  @apply rounded-panel shadow-card ring-3 ring-black;
+  @apply rounded-panel shadow-card ring-3 ring-black forced-colors:border;
 }
 
 @utility v-card {
-  @apply rounded-card shadow-card ring-3 ring-black;
+  @apply rounded-card shadow-card ring-3 ring-black forced-colors:border;
 }
 
 @utility v-menu-button {
@@ -75,7 +75,7 @@
 }
 
 @utility v-pill {
-  @apply flex h-10 min-w-27 items-center justify-center rounded-card bg-dark-purple px-5 text-heading-xs uppercase hover:bg-red sm:min-w-0;
+  @apply flex h-10 min-w-27 items-center justify-center rounded-card bg-dark-purple px-5 text-heading-xs uppercase hover:bg-red sm:min-w-0 forced-colors:border;
 }
 
 @utility v-disc {
