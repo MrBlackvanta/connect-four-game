@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import GameScreen from "./game-screen";
 
 const column = (number: number) =>
@@ -121,5 +121,139 @@ describe("GameScreen", () => {
       ["Player 1", "0"],
       ["Player 2", "0"],
     ]);
+  });
+
+  it("opens the next round with the other player, on the column picker", async () => {
+    render(<GameScreen opponent="player" />);
+    await drop(...RED_WINS);
+
+    await userEvent.click(screen.getByRole("button", { name: "Play again" }));
+
+    expect(screen.getAllByRole("cell", { name: "Empty" })).toHaveLength(42);
+    expect(screen.getByText("Player 2’s turn")).toBeInTheDocument();
+    expect(column(1)).toHaveFocus();
+    expect(column(1)).not.toHaveAttribute("aria-disabled");
+    expect(scores()).toEqual([
+      ["Player 1", "1"],
+      ["Player 2", "0"],
+    ]);
+  });
+});
+
+describe("GameScreen clock", () => {
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  const wait = (seconds: number) =>
+    act(() => vi.advanceTimersByTime(seconds * 1000));
+
+  function start(opponent: "cpu" | "player" = "player") {
+    vi.useFakeTimers();
+    render(<GameScreen opponent={opponent} />);
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("gives every turn a fresh 30 seconds", async () => {
+    start();
+    await wait(12);
+    expect(screen.getByRole("timer")).toHaveTextContent("18s");
+
+    fireEvent.click(column(4));
+
+    expect(screen.getByRole("timer")).toHaveTextContent("30s");
+    await wait(1);
+    expect(screen.getByRole("timer")).toHaveTextContent("29s");
+  });
+
+  it("hands the round to the other player when the time is up", async () => {
+    start();
+    await wait(29);
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+
+    await wait(1);
+
+    expect(
+      screen.getByRole("region", { name: "Player 2 wins" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Player 1 ran out of time. Player 2 wins.",
+    );
+    expect(screen.queryByRole("timer")).not.toBeInTheDocument();
+    expect(scores()).toEqual([
+      ["Player 1", "0"],
+      ["Player 2", "1"],
+    ]);
+  });
+
+  it("warns at 10 and 5 seconds only", async () => {
+    start();
+    await wait(19);
+    expect(screen.queryByText(/seconds left/)).not.toBeInTheDocument();
+
+    await wait(1);
+    expect(screen.getByText("10 seconds left.")).toBeInTheDocument();
+    await wait(4);
+    expect(screen.getByText("10 seconds left.")).toBeInTheDocument();
+    await wait(1);
+    expect(screen.getByText("5 seconds left.")).toBeInTheDocument();
+  });
+
+  it("starts over on Restart, even on the opening turn", async () => {
+    start();
+    await wait(20);
+
+    click("Restart");
+
+    expect(screen.getByRole("timer")).toHaveTextContent("30s");
+  });
+
+  it.each([
+    ["Continue game", () => click("Continue game")],
+    [
+      "Escape",
+      () => fireEvent.keyDown(document.activeElement!, { key: "Escape" }),
+    ],
+  ])("holds while the menu is open and resumes on %s", async (_, resume) => {
+    start();
+    await wait(10);
+
+    click("Menu");
+    expect(screen.getByRole("dialog", { name: "Pause" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continue game" })).toHaveFocus();
+    await wait(60);
+    expect(screen.getByRole("timer")).toHaveTextContent("20s");
+
+    resume();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await wait(1);
+    expect(screen.getByRole("timer")).toHaveTextContent("19s");
+  });
+
+  it("restarts from the menu with the clock running", async () => {
+    start();
+    fireEvent.click(column(4));
+    await wait(10);
+    click("Menu");
+
+    const menu = within(screen.getByRole("dialog"));
+    fireEvent.click(menu.getByRole("button", { name: "Restart" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("cell", { name: "Empty" })).toHaveLength(42);
+    expect(screen.getByRole("timer")).toHaveTextContent("30s");
+    await wait(1);
+    expect(screen.getByRole("timer")).toHaveTextContent("29s");
+  });
+
+  it("quits to the main menu", () => {
+    start();
+    click("Menu");
+
+    expect(screen.getByRole("link", { name: "Quit game" })).toHaveAttribute(
+      "href",
+      "/",
+    );
   });
 });

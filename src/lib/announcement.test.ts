@@ -36,6 +36,17 @@ describe("announcement", () => {
     );
   });
 
+  it("says who ran out of time, even after they have played", () => {
+    const outOfTime = gameReducer(afterDrops(0, 1), { type: "time-out" });
+
+    expect(announcement(outOfTime, players.player)).toBe(
+      "Player 1 ran out of time. Player 2 wins.",
+    );
+    expect(announcement(outOfTime, players.cpu)).toBe(
+      "You ran out of time. CPU wins.",
+    );
+  });
+
   it("ends on a draw", () => {
     const draw = { ...afterDrops(6), result: { kind: "draw" as const } };
 

@@ -4,7 +4,7 @@ export const ROWS = 6;
 export type Disc = "red" | "yellow";
 export type Board = readonly (Disc | null)[];
 
-export type RoundResult =
+export type BoardResult =
   | { kind: "win"; disc: Disc; cells: number[] }
   | { kind: "draw" };
 
@@ -52,7 +52,7 @@ export function countDiscs(board: Board, column: number) {
   return board.filter((disc, cell) => disc && columnOf(cell) === column).length;
 }
 
-export function roundResult(board: Board): RoundResult | null {
+export function roundResult(board: Board): BoardResult | null {
   const lines = LINES.filter(
     ([first, ...rest]) =>
       board[first] && rest.every((cell) => board[cell] === board[first]),

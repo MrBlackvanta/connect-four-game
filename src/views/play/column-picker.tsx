@@ -1,8 +1,9 @@
 import { MarkerIcon } from "@/components/icons";
 import { COLUMNS, countDiscs, ROWS, type Board, type Disc } from "@/lib";
-import { useRef, useState } from "react";
+import { useState, type RefObject } from "react";
 
 type ColumnPickerProps = {
+  ref: RefObject<HTMLDivElement | null>;
   board: Board;
   turn: Disc;
   playable: boolean;
@@ -35,12 +36,12 @@ function columnForKey(key: string, column: number) {
 }
 
 export default function ColumnPicker({
+  ref,
   board,
   turn,
   playable,
   onDrop,
 }: ColumnPickerProps) {
-  const toolbar = useRef<HTMLDivElement>(null);
   const [aimed, setAimed] = useState<number | null>(null);
   const [tabStop, setTabStop] = useState(MIDDLE_COLUMN);
 
@@ -49,14 +50,15 @@ export default function ColumnPicker({
     return { discs, open: playable && discs < ROWS };
   });
 
-  function moveFocus(event: React.KeyboardEvent, column: number) {
+  function handleKeyDown(event: React.KeyboardEvent, column: number) {
+    if (event.key === "Enter" && event.repeat) event.preventDefault();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
 
     const target = columnForKey(event.key, column);
     if (target === null) return;
 
     event.preventDefault();
-    toolbar.current?.querySelectorAll("button")[target].focus();
+    ref.current?.querySelectorAll("button")[target].focus();
   }
 
   return (
@@ -70,7 +72,7 @@ export default function ColumnPicker({
         </span>
       )}
       <div
-        ref={toolbar}
+        ref={ref}
         role="toolbar"
         aria-label="Drop a disc"
         className="absolute inset-y-0 left-(--board-inset) grid grid-cols-[repeat(7,var(--cell))]"
@@ -83,7 +85,7 @@ export default function ColumnPicker({
             aria-label={columnLabel(column, discs)}
             aria-disabled={!open || undefined}
             onClick={open ? () => onDrop(column) : undefined}
-            onKeyDown={(event) => moveFocus(event, column)}
+            onKeyDown={(event) => handleKeyDown(event, column)}
             onFocus={(event) => {
               setTabStop(column);
               if (event.currentTarget.matches(":focus-visible"))

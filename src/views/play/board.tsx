@@ -1,18 +1,21 @@
-import { columnOf, rowOf, type Board as BoardCells, type Disc } from "@/lib";
+import { columnOf, rowOf, type Game } from "@/lib";
+import type { RefObject } from "react";
 import BoardLayer from "./board-layer";
 import BoardTable from "./board-table";
 import ColumnPicker from "./column-picker";
 
 type BoardProps = {
-  board: BoardCells;
-  turn: Disc;
-  playable: boolean;
+  game: Game;
+  pickerRef: RefObject<HTMLDivElement | null>;
   onDrop: (column: number) => void;
 };
 
 const DISC_STYLES = { red: "bg-red", yellow: "bg-yellow" };
 
-export default function Board({ board, turn, playable, onDrop }: BoardProps) {
+export default function Board({ game, pickerRef, onDrop }: BoardProps) {
+  const { board, turn, result } = game;
+  const winningCells = result?.kind === "win" ? result.cells : [];
+
   return (
     <div className="relative aspect-632/584 h-(--board)">
       <BoardLayer className="translate-y-2.5 fill-black" />
@@ -31,16 +34,19 @@ export default function Board({ board, turn, playable, onDrop }: BoardProps) {
                     "--row": rowOf(cell) + 1,
                   } as React.CSSProperties
                 }
-                className={`col-start-(--column) row-start-(--row) v-disc ${DISC_STYLES[disc]}`}
-              />
+                className={`col-start-(--column) row-start-(--row) grid v-disc place-items-center ${DISC_STYLES[disc]}`}
+              >
+                {winningCells.includes(cell) && <span className="v-win-ring" />}
+              </span>
             ),
         )}
       </div>
       <BoardLayer className="fill-white" />
       <ColumnPicker
+        ref={pickerRef}
         board={board}
         turn={turn}
-        playable={playable}
+        playable={!result}
         onDrop={onDrop}
       />
       <BoardTable board={board} />

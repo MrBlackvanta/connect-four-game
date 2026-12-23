@@ -1,6 +1,7 @@
 import { EMPTY_BOARD } from "@/lib";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import ColumnPicker from "./column-picker";
 
@@ -8,6 +9,7 @@ function setup({ playable = true } = {}) {
   const onDrop = vi.fn<(column: number) => void>();
   render(
     <ColumnPicker
+      ref={createRef()}
       board={EMPTY_BOARD}
       turn="red"
       playable={playable}
@@ -70,6 +72,16 @@ describe("ColumnPicker", () => {
 
     expect(onDrop).toHaveBeenCalledExactlyOnceWith(2);
     expect(column(3)).toHaveFocus();
+  });
+
+  it.each([
+    ["Enter", true, false],
+    ["Enter", false, true],
+    ["ArrowUp", true, true],
+  ])("lets %s through with repeat %s: %s", (key, repeat, allowed) => {
+    setup();
+
+    expect(fireEvent.keyDown(column(4), { key, repeat })).toBe(allowed);
   });
 
   it("keeps its focus but drops nothing between rounds", async () => {

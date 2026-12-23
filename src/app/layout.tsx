@@ -28,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${spaceGrotesk.variable} antialiased`}>
-      <body className="relative flex min-h-dvh flex-col">
+      <body className="group/page relative flex min-h-dvh flex-col">
         {children}
         <Signature />
       </body>
