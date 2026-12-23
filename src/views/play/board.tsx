@@ -6,13 +6,19 @@ import ColumnPicker from "./column-picker";
 
 type BoardProps = {
   game: Game;
+  playable: boolean;
   pickerRef: RefObject<HTMLDivElement | null>;
   onDrop: (column: number) => void;
 };
 
 const DISC_STYLES = { red: "bg-red", yellow: "bg-yellow" };
 
-export default function Board({ game, pickerRef, onDrop }: BoardProps) {
+export default function Board({
+  game,
+  playable,
+  pickerRef,
+  onDrop,
+}: BoardProps) {
   const { board, turn, result } = game;
   const winningCells = result?.kind === "win" ? result.cells : [];
 
@@ -46,7 +52,7 @@ export default function Board({ game, pickerRef, onDrop }: BoardProps) {
         ref={pickerRef}
         board={board}
         turn={turn}
-        playable={!result}
+        playable={playable}
         onDrop={onDrop}
       />
       <BoardTable board={board} />

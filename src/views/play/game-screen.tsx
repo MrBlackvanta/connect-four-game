@@ -1,8 +1,14 @@
 "use client";
 
 import { players, type Opponent } from "@/data";
-import { announcement, gameReducer, NEW_GAME, winnerOf } from "@/lib";
-import { useReducer, useRef, useState } from "react";
+import {
+  announcement,
+  chooseCpuColumn,
+  gameReducer,
+  NEW_GAME,
+  winnerOf,
+} from "@/lib";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import Board from "./board";
 import GameHeader from "./game-header";
 import PauseDialog from "./pause-dialog";
@@ -10,6 +16,7 @@ import ResultCard from "./result-card";
 import Scoreboard from "./scoreboard";
 import TurnCard from "./turn-card";
 
+const CPU_DELAY = 1000;
 const BAND_STYLES = { red: "bg-red", yellow: "bg-yellow" };
 
 export default function GameScreen({ opponent }: { opponent: Opponent }) {
@@ -20,6 +27,23 @@ export default function GameScreen({ opponent }: { opponent: Opponent }) {
 
   const sides = players[opponent];
   const winner = winnerOf(game.result);
+  const cpuToMove =
+    opponent === "cpu" && game.turn === "yellow" && !game.result;
+
+  function drop(column: number) {
+    dispatch({ type: "drop", column });
+  }
+
+  const dropForCpu = useEffectEvent(() =>
+    drop(chooseCpuColumn(game.board, game.turn, Math.random())),
+  );
+
+  useEffect(() => {
+    if (!cpuToMove || paused) return;
+
+    const timer = setTimeout(() => dropForCpu(), CPU_DELAY);
+    return () => clearTimeout(timer);
+  }, [cpuToMove, paused]);
 
   function pause() {
     setPaused(true);
@@ -43,8 +67,9 @@ export default function GameScreen({ opponent }: { opponent: Opponent }) {
           <Scoreboard opponent={opponent} scores={game.scores} />
           <Board
             game={game}
+            playable={!game.result && !cpuToMove}
             pickerRef={columnPicker}
-            onDrop={(column) => dispatch({ type: "drop", column })}
+            onDrop={drop}
           />
         </div>
       </div>

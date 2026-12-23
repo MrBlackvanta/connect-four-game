@@ -257,3 +257,108 @@ describe("GameScreen clock", () => {
     );
   });
 });
+
+describe("GameScreen against the computer", () => {
+  const wait = (seconds: number) =>
+    act(() => vi.advanceTimersByTime(seconds * 1000));
+  const discs = () =>
+    screen.getAllByRole("cell", { name: /Red|Yellow/ }).length;
+
+  function start() {
+    vi.useFakeTimers();
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    render(<GameScreen opponent="cpu" />);
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("answers after a moment, then hands the turn back", async () => {
+    start();
+    fireEvent.click(column(4));
+    expect(screen.getByText("CPU’s turn")).toBeInTheDocument();
+
+    await wait(0.9);
+    expect(discs()).toBe(1);
+
+    await wait(0.1);
+    expect(discs()).toBe(2);
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /^CPU dropped a disc in column \d, row \d\. Your turn\.$/,
+    );
+
+    await wait(5);
+    expect(discs()).toBe(2);
+  });
+
+  it("does not take a disc from you while it is thinking", async () => {
+    start();
+    fireEvent.click(column(4));
+
+    expect(column(1)).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(column(1));
+    expect(discs()).toBe(1);
+
+    await wait(1);
+    expect(column(1)).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("stops thinking while the menu is open", async () => {
+    start();
+    fireEvent.click(column(4));
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+
+    await wait(10);
+    expect(discs()).toBe(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue game" }));
+    await wait(1);
+    expect(discs()).toBe(2);
+  });
+
+  it("drops its move when you restart on its turn", async () => {
+    start();
+    fireEvent.click(column(4));
+
+    fireEvent.click(screen.getByRole("button", { name: "Restart" }));
+    await wait(5);
+
+    expect(screen.getAllByRole("cell", { name: "Empty" })).toHaveLength(42);
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+  });
+
+  it("opens every second round", async () => {
+    start();
+    await wait(30);
+    expect(
+      screen.getByRole("region", { name: "CPU wins" }),
+    ).toBeInTheDocument();
+    await wait(5);
+    expect(screen.getAllByRole("cell", { name: "Empty" })).toHaveLength(42);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play again" }));
+    expect(screen.getByText("CPU’s turn")).toBeInTheDocument();
+    await wait(1);
+
+    expect(cellAt(1, 4)).toHaveTextContent("Yellow");
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+  });
+  it("also opens the round after one it has won", async () => {
+    start();
+    for (const number of [1, 7, 1, 7, 1, 7]) {
+      fireEvent.click(column(number));
+      await wait(1);
+    }
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /^CPU dropped a disc .* CPU wins\.$/,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Play again" }));
+    await wait(1);
+
+    expect(discs()).toBe(1);
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+  });
+});

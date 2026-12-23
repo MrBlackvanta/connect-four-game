@@ -17,7 +17,7 @@ const DIRECTIONS = [
   { down: 1, right: -1 },
 ];
 
-const LINES = EMPTY_BOARD.flatMap((_, start) =>
+export const LINES = EMPTY_BOARD.flatMap((_, start) =>
   DIRECTIONS.flatMap(({ down, right }) => {
     const lastRow = rowOf(start) + 3 * down;
     const lastColumn = columnOf(start) + 3 * right;
